@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>MargeClair - Golden Marketing</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310b981'/%3E%3Cpath d='M14 42l12-12 9 9 15-20' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16l5-5 4 4 7-8"/><path d="M15 7h5v5"/></svg></div>
+      <div>
+        <h1>MargeClair <span>V2</span></h1>
+        <p id="header-company">Golden Marketing</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" title="Changer de thème" aria-label="Changer de thème">
+        <svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg>
+      </button>
+      <span class="currency-badge" id="currency-badge">FCFA</span>
+      <button class="primary-btn" type="button" onclick="window.print()">Exporter PDF</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Navigation principale">
+    <button class="tab active" data-tab="dashboard">Tableau de bord</button>
+    <button class="tab" data-tab="journal">Journal des flux</button>
+    <button class="tab" data-tab="catalogue">Catalogue</button>
+    <button class="tab" data-tab="settings">Paramètres</button>
+    <button class="tab" data-tab="manual">Manuel</button>
+  </nav>
+
+  <main>
+    <section class="panel active" id="dashboard">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Vue d'ensemble</p>
+          <h2>Tableau de bord économique</h2>
+        </div>
+        <button class="primary-btn" type="button" data-go-tab="journal">Nouvelle opération</button>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi"><div class="kpi-label"><span>Chiffre d'affaires</span><b class="kpi-icon green">€</b></div><strong id="kpi-sales">0 FCFA</strong><small id="kpi-sales-count">0 vente enregistrée</small></article>
+        <article class="kpi"><div class="kpi-label"><span>Coûts variables</span><b class="kpi-icon amber">%</b></div><strong id="kpi-variable">0 FCFA</strong><small>Achats et commissions</small></article>
+        <article class="kpi"><div class="kpi-label"><span>Charges fixes / mois</span><b class="kpi-icon slate">#</b></div><strong id="kpi-fixed">0 FCFA</strong><small id="kpi-fixed-count">0 poste de charge</small></article>
+        <article class="kpi"><div class="kpi-label"><span>Résultat net</span><b class="kpi-icon blue">+</b></div><strong id="kpi-net">0 FCFA</strong><small id="kpi-net-label">Bénéfice net</small></article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="card breakeven-card">
+          <div class="card-heading"><h3>Seuil de rentabilité</h3><span class="status" id="breakeven-status">Calcul en cours</span></div>
+          <p class="muted">Chiffre d'affaires minimum à atteindre</p>
+          <strong class="breakeven-amount" id="breakeven-amount">—</strong>
+          <div class="progress-label"><span>Progression vers l'équilibre</span><b id="breakeven-percent">0%</b></div>
+          <div class="progress"><div id="breakeven-bar"></div></div>
+          <dl class="metric-list">
+            <div><dt>Taux de marge variable</dt><dd id="margin-rate">0%</dd></div>
+            <div><dt>Reste à vendre</dt><dd id="breakeven-remaining">—</dd></div>
+            <div><dt>Nombre de ventes moyen</dt><dd id="breakeven-sales">—</dd></div>
+          </dl>
+        </article>
+
+        <article class="card chart-card">
+          <div class="card-heading"><h3>Entrées, sorties et résultat</h3></div>
+          <div class="chart-wrap"><canvas id="comparison-chart"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="journal">
+      <div class="section-heading">
+        <div><p class="eyebrow">Saisie quotidienne</p><h2>Journal des flux</h2></div>
+      </div>
+      <form class="card form-grid" id="journal-form">
+        <label>Date<input type="date" id="j-date" required></label>
+        <label>Type de flux<select id="j-type"><option value="sale">Vente (entrée)</option><option value="expense">Dépense (sortie)</option></select></label>
+        <label id="product-field">Produit<select id="j-product"><option value="">Sans produit</option></select></label>
+        <label id="expense-field" class="hidden">Catégorie<input id="j-category" placeholder="Ex. Transport"></label>
+        <label>Description<input id="j-description" placeholder="Ex. Vente du jour" required></label>
+        <label>Montant<input type="number" id="j-amount" min="0" step="0.01" required></label>
+        <label id="quantity-field">Quantité<input type="number" id="j-quantity" min="1" value="1"></label>
+        <button class="primary-btn form-submit" type="submit">Ajouter l'opération</button>
+      </form>
+      <div class="card table-card">
+        <div class="table-toolbar"><h3>Dernières opérations</h3><button class="danger-link" id="clear-journal" type="button">Effacer tout</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Libellé</th><th>Type</th><th>Montant</th><th></th></tr></thead><tbody id="journal-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="panel" id="catalogue">
+      <div class="section-heading"><div><p class="eyebrow">Vos offres</p><h2>Catalogue produits</h2></div></div>
+      <form class="card form-grid catalogue-form" id="product-form">
+        <label>Nom du produit<input id="p-name" required placeholder="Ex. Consultation"></label>
+        <label>Prix de vente<input type="number" id="p-price" min="0" step="0.01" required></label>
+        <label>Coût variable<input type="number" id="p-cost" min="0" step="0.01" required></label>
+        <button class="primary-btn form-submit" type="submit">Ajouter au catalogue</button>
+      </form>
+      <div class="card table-card">
+        <div class="table-toolbar"><h3>Produits enregistrés</h3></div>
+        <div class="table-wrap"><table><thead><tr><th>Produit</th><th>Prix</th><th>Coût variable</th><th>Marge</th><th></th></tr></thead><tbody id="product-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="panel" id="settings">
+      <div class="section-heading"><div><p class="eyebrow">Configuration</p><h2>Paramètres</h2></div></div>
+      <div class="settings-grid">
+        <form class="card settings-form" id="business-form">
+          <h3>Entreprise</h3>
+          <label>Nom de l'entreprise<input id="business-name" value="Golden Marketing"></label>
+          <label>Devise<select id="currency"><option value="FCFA">FCFA</option><option value="EUR">EUR</option><option value="USD">USD</option><option value="XOF">XOF</option></select></label>
+          <button class="primary-btn" type="submit">Enregistrer</button>
+        </form>
+        <form class="card settings-form" id="fixed-form">
+          <h3>Ajouter une charge fixe</h3>
+          <label>Libellé<input id="fixed-name" required placeholder="Ex. Loyer"></label>
+          <label>Montant mensuel<input type="number" id="fixed-amount" min="0" step="0.01" required></label>
+          <button class="primary-btn" type="submit">Ajouter</button>
+        </form>
+      </div>
+      <div class="card table-card">
+        <div class="table-toolbar"><h3>Charges fixes mensuelles</h3></div>
+        <div class="table-wrap"><table><thead><tr><th>Poste</th><th>Montant mensuel</th><th></th></tr></thead><tbody id="fixed-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="panel" id="manual">
+      <div class="section-heading"><div><p class="eyebrow">Démarrage rapide</p><h2>Manuel d'utilisation</h2></div></div>
+      <div class="manual-grid">
+        <article class="card"><span>1</span><h3>Configurez l'entreprise</h3><p>Renseignez votre nom, votre devise et vos charges fixes mensuelles dans les Paramètres.</p></article>
+        <article class="card"><span>2</span><h3>Créez votre catalogue</h3><p>Ajoutez vos produits avec leur prix de vente et leur coût variable.</p></article>
+        <article class="card"><span>3</span><h3>Enregistrez les flux</h3><p>Saisissez chaque vente ou dépense dans le Journal pour suivre votre activité.</p></article>
+        <article class="card"><span>4</span><h3>Analysez votre rentabilité</h3><p>Le tableau de bord calcule automatiquement votre résultat et votre seuil de rentabilité.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
